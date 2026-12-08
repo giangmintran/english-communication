@@ -79,6 +79,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const isSyncingRef = useRef(false);
+  const syncedUserIdRef = useRef<string | null>(null);
+
+  const setStableSession = useCallback((nextSession: Session | null) => {
+    setSession((prev) => {
+      if (!nextSession) return prev === null ? prev : null;
+      if (
+        prev &&
+        prev.access_token === nextSession.access_token &&
+        prev.expires_at === nextSession.expires_at &&
+        prev.user?.id === nextSession.user?.id
+      ) {
+        return prev;
+      }
+      return nextSession;
+    });
+  }, []);
+
+  const setStableUser = useCallback((nextUser: User | null) => {
+    setUser((prev) => {
+      if (!nextUser) return prev === null ? prev : null;
+      if (
+        prev &&
+        prev.id === nextUser.id &&
+        prev.email === nextUser.email &&
+        prev.updated_at === nextUser.updated_at
+      ) {
+        return prev;
+      }
+      return nextUser;
+    });
+  }, []);
 
   // Helper to synchronize user metadata with DB profiles & local store
   const syncUserProfile = useCallback(async (currentUser: User) => {
@@ -88,6 +119,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // Tránh gọi trùng lặp nhiều request đồng thời
     if (isSyncingRef.current) return;
     isSyncingRef.current = true;
+    syncedUserIdRef.current = currentUser.id;
 
     try {
       // 2. Query public.profiles
@@ -384,18 +416,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const { data: { user: currentUser } } = await supabase.auth.getUser();
       const { data: { session: currentSession } } = await supabase.auth.getSession();
 
-      setSession(currentSession);
-      setUser(currentUser);
+      setStableSession(currentSession);
+      setStableUser(currentUser);
 
       if (currentUser) {
         await syncUserProfile(currentUser);
+      } else {
+        syncedUserIdRef.current = null;
       }
     } catch (err) {
       console.error('Error refreshing user:', err);
     } finally {
       setIsLoading(false);
     }
-  }, [syncUserProfile]);
+  }, [syncUserProfile, setStableSession, setStableUser]);
 
   useEffect(() => {
     // 1. Initial check khi app khởi động
@@ -405,16 +439,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, newSession) => {
-      setSession(newSession);
+      setStableSession(newSession);
       const currentUser = newSession?.user ?? null;
-      setUser(currentUser);
+      setStableUser(currentUser);
 
-      // Chỉ gọi sync toàn bộ profile & reviews khi người dùng thực sự đăng nhập mới (SIGNED_IN)
-      // hoặc cập nhật tài khoản (USER_UPDATED).
-      // KHÔNG gọi lại 3-4 API này khi đổi tab / focus tab chỉ phát sinh TOKEN_REFRESHED hoặc INITIAL_SESSION.
-      if (currentUser && (event === 'SIGNED_IN' || event === 'USER_UPDATED')) {
+      // Supabase v2 phát lại sự kiện SIGNED_IN mỗi khi focus/đổi tab trình duyệt (_recoverAndRefresh).
+      // Chỉ sync profile & reviews khi đăng nhập mới (user.id chưa sync) hoặc USER_UPDATED,
+      // tuyệt đối KHÔNG gọi lại API khi đổi tab hoặc TOKEN_REFRESHED / INITIAL_SESSION.
+      if (
+        currentUser &&
+        (event === 'USER_UPDATED' ||
+          (event === 'SIGNED_IN' && syncedUserIdRef.current !== currentUser.id))
+      ) {
         await syncUserProfile(currentUser);
       } else if (event === 'SIGNED_OUT') {
+        syncedUserIdRef.current = null;
         clearAuthStorage();
         useLearningStore.getState().resetToGuest();
       }
@@ -424,7 +463,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       subscription.unsubscribe();
     };
-  }, [refreshUser, syncUserProfile]);
+  }, [refreshUser, syncUserProfile, setStableSession, setStableUser]);
 
   const clearAuthStorage = () => {
     if (typeof window === 'undefined') return;
@@ -489,6 +528,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     } finally {
       // Xoá triệt để mọi key token auth của Supabase khỏi localStorage và sessionStorage
+      syncedUserIdRef.current = null;
       clearAuthStorage();
       setUser(null);
       setSession(null);
