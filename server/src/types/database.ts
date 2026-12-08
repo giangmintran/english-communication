@@ -59,6 +59,7 @@ export type LearningItem = {
   english_text: string;
   phonetic_ipa: string;
   vietnamese_meaning: string;
+  english_meaning?: string;
   example_sentence: string;
   example_meaning: string;
   audio_url?: string;

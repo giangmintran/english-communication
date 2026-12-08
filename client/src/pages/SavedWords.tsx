@@ -94,6 +94,7 @@ export default function SavedWordsPage() {
       return (
         item.english_text.toLowerCase().includes(q) ||
         item.vietnamese_meaning.toLowerCase().includes(q) ||
+        (item.english_meaning && item.english_meaning.toLowerCase().includes(q)) ||
         (item.phonetic_ipa && item.phonetic_ipa.toLowerCase().includes(q))
       );
     });
@@ -297,9 +298,16 @@ export default function SavedWordsPage() {
                   </button>
                 </div>
 
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
-                  {item.vietnamese_meaning}
-                </p>
+                <div className="mb-3 space-y-0.5">
+                  <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 font-semibold leading-relaxed">
+                    {item.vietnamese_meaning}
+                  </p>
+                  {item.english_meaning && item.english_meaning !== item.vietnamese_meaning && (
+                    <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                      {item.english_meaning}
+                    </p>
+                  )}
+                </div>
 
                 {item.example_sentence && (
                   <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 mb-3 space-y-0.5">
@@ -403,6 +411,11 @@ export default function SavedWordsPage() {
                   <h4 className="text-xl font-bold text-slate-900 dark:text-white">
                     {activeFlashcardItem.vietnamese_meaning}
                   </h4>
+                  {activeFlashcardItem.english_meaning && activeFlashcardItem.english_meaning !== activeFlashcardItem.vietnamese_meaning && (
+                    <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                      {activeFlashcardItem.english_meaning}
+                    </p>
+                  )}
                   {activeFlashcardItem.example_sentence && (
                     <p className="text-xs text-slate-500 dark:text-slate-400 italic pt-2">
                       "{activeFlashcardItem.example_sentence}"

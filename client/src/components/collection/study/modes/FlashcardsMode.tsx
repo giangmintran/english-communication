@@ -389,9 +389,16 @@ export function FlashcardsMode({
             </div>
 
             <div className="my-auto py-1 sm:py-2 space-y-2 text-center">
-              <h4 className="text-lg sm:text-2xl font-extrabold text-blue-600 dark:text-blue-400 break-words px-2">
-                {currentItem.vietnamese_meaning}
-              </h4>
+              <div className="space-y-1">
+                <h4 className="text-lg sm:text-2xl font-extrabold text-blue-600 dark:text-blue-400 break-words px-2">
+                  {currentItem.vietnamese_meaning}
+                </h4>
+                {currentItem.english_meaning && currentItem.english_meaning !== currentItem.vietnamese_meaning && (
+                  <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium break-words px-2">
+                    {currentItem.english_meaning}
+                  </p>
+                )}
+              </div>
 
               {currentItem.example_sentence && (
                 <div className="bg-white dark:bg-slate-800/80 rounded-xl sm:rounded-2xl p-3 sm:p-4 border border-slate-100 dark:border-slate-700/60 text-left max-w-2xl mx-auto space-y-1">

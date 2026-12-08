@@ -9,6 +9,7 @@ export interface BaseReviewQuestion {
   targetWord: string;
   phoneticIpa: string;
   vietnameseMeaning: string;
+  englishMeaning?: string;
   exampleSentence?: string;
   exampleMeaning?: string;
   type: ReviewQuestionType;

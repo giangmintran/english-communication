@@ -200,6 +200,11 @@ export function NewWordStudyCard({
         <p className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
           {item.vietnamese_meaning}
         </p>
+        {item.english_meaning && item.english_meaning !== item.vietnamese_meaning && (
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+            {item.english_meaning}
+          </p>
+        )}
       </div>
 
       {/* Contextual Example Sentence */}

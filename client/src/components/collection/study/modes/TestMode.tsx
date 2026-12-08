@@ -396,6 +396,13 @@ export function TestMode({
           <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white break-words leading-tight tracking-tight">
             {currentQuestion.prompt}
           </h2>
+          {currentQuestion.type === 'vi_to_en' &&
+            currentQuestion.item.english_meaning &&
+            currentQuestion.item.english_meaning !== currentQuestion.item.vietnamese_meaning && (
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 break-words">
+                {currentQuestion.item.english_meaning}
+              </p>
+            )}
 
           {formatIpa(currentQuestion.item.phonetic_ipa) && currentQuestion.type === 'en_to_vi' && (
             <div className="inline-block px-3 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700 text-xs font-mono text-slate-500 dark:text-slate-400">

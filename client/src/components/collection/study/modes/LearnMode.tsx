@@ -607,6 +607,11 @@ export function LearnMode({
                 <p className="text-base sm:text-lg font-extrabold text-blue-600 dark:text-blue-400">
                   {currentPreviewWord.vietnamese_meaning}
                 </p>
+                {currentPreviewWord.english_meaning && currentPreviewWord.english_meaning !== currentPreviewWord.vietnamese_meaning && (
+                  <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                    {currentPreviewWord.english_meaning}
+                  </p>
+                )}
               </div>
 
               {currentPreviewWord.example_sentence && (
@@ -703,9 +708,16 @@ export function LearnMode({
                     </button>
                   </div>
 
-                  <p className="text-xs sm:text-sm font-bold text-blue-600 dark:text-blue-400">
-                    {item.vietnamese_meaning}
-                  </p>
+                  <div className="space-y-0.5">
+                    <p className="text-xs sm:text-sm font-bold text-blue-600 dark:text-blue-400">
+                      {item.vietnamese_meaning}
+                    </p>
+                    {item.english_meaning && item.english_meaning !== item.vietnamese_meaning && (
+                      <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+                        {item.english_meaning}
+                      </p>
+                    )}
+                  </div>
 
                   {item.example_sentence && (
                     <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 p-2 rounded-xl">
@@ -840,6 +852,11 @@ export function LearnMode({
               <h3 className="text-lg sm:text-2xl md:text-3xl font-extrabold text-blue-600 dark:text-blue-400 break-words">
                 {currentItem.vietnamese_meaning}
               </h3>
+              {currentItem.english_meaning && currentItem.english_meaning !== currentItem.vietnamese_meaning && (
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 break-words">
+                  {currentItem.english_meaning}
+                </p>
+              )}
               {formatIpa(currentItem.phonetic_ipa) && (
                 <p className="text-[11px] sm:text-xs font-mono text-slate-400">
                   {t('collectionStudy.typeHint', { ipa: formatIpa(currentItem.phonetic_ipa) })}
@@ -854,6 +871,11 @@ export function LearnMode({
               <h3 className="text-lg sm:text-2xl md:text-3xl font-extrabold text-blue-600 dark:text-blue-400 break-words">
                 {currentItem.vietnamese_meaning}
               </h3>
+              {currentItem.english_meaning && currentItem.english_meaning !== currentItem.vietnamese_meaning && (
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 break-words">
+                  {currentItem.english_meaning}
+                </p>
+              )}
             </>
           ) : currentQueueItem.choiceFormat === 'listening' ? (
             <>
@@ -1022,7 +1044,10 @@ export function LearnMode({
                   <span className="font-extrabold text-slate-900 dark:text-white">
                     {currentItem.english_text}
                   </span>{' '}
-                  ({currentItem.vietnamese_meaning})
+                  ({currentItem.vietnamese_meaning}
+                  {currentItem.english_meaning && currentItem.english_meaning !== currentItem.vietnamese_meaning
+                    ? ` — ${currentItem.english_meaning}`
+                    : ''})
                 </p>
                 <p className="text-rose-600 dark:text-rose-400 font-semibold text-[11px] sm:text-xs">
                   {t('collectionStudy.retryNotice')}

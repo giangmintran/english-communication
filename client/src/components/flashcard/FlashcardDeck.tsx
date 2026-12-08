@@ -849,9 +849,9 @@ export function FlashcardDeck({ deckTitle, items, isDaily = false, wordReasons }
                       <h2 className="text-xl sm:text-2xl font-extrabold text-blue-600 dark:text-blue-400 tracking-tight">
                         {currentItem.vietnamese_meaning}
                       </h2>
-                      {definition && definition !== currentItem.vietnamese_meaning && (
-                        <p className="text-xs text-slate-600 dark:text-slate-300 italic mt-1 max-w-2xl mx-auto bg-slate-50 dark:bg-slate-800/40 py-1 px-3 rounded-lg border border-slate-100 dark:border-slate-800 inline-block">
-                          "{definition}"
+                      {(currentItem.english_meaning || (definition && definition !== currentItem.vietnamese_meaning)) && (
+                        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-2xl mx-auto">
+                          {currentItem.english_meaning || definition}
                         </p>
                       )}
                     </div>
@@ -1109,6 +1109,7 @@ export function FlashcardDeck({ deckTitle, items, isDaily = false, wordReasons }
       <QuickDictionaryModal
         word={currentItem?.english_text || ''}
         vietnameseMeaning={currentItem?.vietnamese_meaning}
+        englishMeaning={currentItem?.english_meaning}
         exampleSentence={currentItem?.example_sentence}
         exampleMeaning={currentItem?.example_meaning}
         details={currentItem?.details}

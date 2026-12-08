@@ -126,6 +126,11 @@ export function WritingQuizCard({
               <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-slate-900 dark:text-white">
                 "{question.vietnameseMeaning}"
               </h3>
+              {question.englishMeaning && question.englishMeaning !== question.vietnameseMeaning && (
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                  {question.englishMeaning}
+                </p>
+              )}
               {question.exampleMeaning && (
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 italic line-clamp-2">
                   Trong ngữ cảnh: "{question.exampleMeaning}"

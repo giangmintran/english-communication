@@ -202,9 +202,10 @@ export default function CollectionDetailPage() {
         const query = searchQuery.toLowerCase();
         const matchText = item.english_text.toLowerCase().includes(query);
         const matchMeaning = item.vietnamese_meaning.toLowerCase().includes(query);
+        const matchEnglishMeaning = item.english_meaning?.toLowerCase().includes(query);
         const matchIpa = item.phonetic_ipa?.toLowerCase().includes(query);
         const matchExample = item.example_sentence?.toLowerCase().includes(query);
-        if (!matchText && !matchMeaning && !matchIpa && !matchExample) {
+        if (!matchText && !matchMeaning && !matchEnglishMeaning && !matchIpa && !matchExample) {
           return false;
         }
       }
@@ -848,10 +849,17 @@ export default function CollectionDetailPage() {
                             )}
                           </div>
 
-                          {/* Vietnamese Meaning */}
-                          <p className="text-sm font-semibold text-blue-700 dark:text-blue-300">
-                            {item.vietnamese_meaning}
-                          </p>
+                          {/* Vietnamese & English Meanings */}
+                          <div className="space-y-0.5">
+                            <p className="text-sm font-semibold text-blue-700 dark:text-blue-300">
+                              {item.vietnamese_meaning}
+                            </p>
+                            {item.english_meaning && item.english_meaning !== item.vietnamese_meaning && (
+                              <p className="text-xs text-slate-500 dark:text-slate-400">
+                                {item.english_meaning}
+                              </p>
+                            )}
+                          </div>
 
                           {/* Context Example Sentence */}
                           {item.example_sentence && (

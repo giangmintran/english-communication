@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS public.collection_items (
     english_text TEXT NOT NULL,
     phonetic_ipa TEXT,
     vietnamese_meaning TEXT NOT NULL,
+    english_meaning TEXT,
     example_sentence TEXT,
     example_meaning TEXT,
     difficulty_level TEXT DEFAULT 'A2', -- 'A1', 'A2', 'B1', 'B2', 'C1'

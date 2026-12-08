@@ -7,6 +7,7 @@ import { ItemDetails } from '@/types/database';
 interface QuickDictionaryModalProps {
   word: string;
   vietnameseMeaning?: string;
+  englishMeaning?: string;
   exampleSentence?: string;
   exampleMeaning?: string;
   details?: ItemDetails;
@@ -47,6 +48,7 @@ const PART_OF_SPEECH_MAP_VI: Record<string, string> = {
 export function QuickDictionaryModal({
   word,
   vietnameseMeaning: propVietnameseMeaning,
+  englishMeaning: propEnglishMeaning,
   exampleSentence: propExampleSentence,
   exampleMeaning: propExampleMeaning,
   details: propDetails,
@@ -210,6 +212,11 @@ export function QuickDictionaryModal({
                   <div className="text-xl sm:text-2xl font-extrabold text-blue-600 dark:text-blue-400">
                     {viMeaning}
                   </div>
+                  {propEnglishMeaning && propEnglishMeaning !== viMeaning && (
+                    <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 -mt-1.5">
+                      {propEnglishMeaning}
+                    </div>
+                  )}
 
                   {/* Ngữ cảnh sử dụng */}
                   {propDetails?.usage_note && (

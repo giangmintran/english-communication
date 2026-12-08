@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import {
   Calendar,
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   BookOpen,
   CheckCircle2,
   SlidersHorizontal,
@@ -57,6 +59,7 @@ export default function DailyLearningPage() {
   const [dynamicTodayLesson, setDynamicTodayLesson] = useState<DailyLesson | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedStatus, setSelectedStatus] = useState<'all' | 'completed' | 'in_progress'>('all');
+  const [currentPage, setCurrentPage] = useState<number>(1);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -64,6 +67,7 @@ export default function DailyLearningPage() {
   const { t, language } = useTranslation();
 
   const MAX_GUEST_COLLECTIONS = 5;
+  const PAGE_SIZE = 5;
 
   useEffect(() => {
     let mounted = true;
@@ -110,6 +114,7 @@ export default function DailyLearningPage() {
   const handleResetFilters = () => {
     setSelectedCategory('all');
     setSelectedStatus('all');
+    setCurrentPage(1);
   };
 
   const activeFilterCount =
@@ -166,6 +171,43 @@ export default function DailyLearningPage() {
       return matchCategory && matchStatus;
     });
   }, [collections, selectedCategory, selectedStatus, collectionProgress]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedCategory, selectedStatus]);
+
+  const totalFiltered = filteredCollections.length;
+  const totalPages = Math.max(1, Math.ceil(totalFiltered / PAGE_SIZE));
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+  const startIndex = (safeCurrentPage - 1) * PAGE_SIZE;
+  const endIndex = Math.min(startIndex + PAGE_SIZE, totalFiltered);
+
+  const paginatedCollections = useMemo(() => {
+    return filteredCollections.slice(startIndex, endIndex);
+  }, [filteredCollections, startIndex, endIndex]);
+
+  const paginationRange = useMemo(() => {
+    const delta = 1;
+    const range: (number | string)[] = [];
+    for (let i = 1; i <= totalPages; i++) {
+      if (
+        i === 1 ||
+        i === totalPages ||
+        (i >= safeCurrentPage - delta && i <= safeCurrentPage + delta)
+      ) {
+        range.push(i);
+      } else if (range[range.length - 1] !== '...') {
+        range.push('...');
+      }
+    }
+    return range;
+  }, [totalPages, safeCurrentPage]);
+
+  const handlePageChange = (page: number) => {
+    const clamped = Math.max(1, Math.min(page, totalPages));
+    setCurrentPage(clamped);
+    document.getElementById('more-lessons-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const isAllCollectionsDone =
     filteredCollections.length > 0 &&
@@ -260,7 +302,7 @@ export default function DailyLearningPage() {
                   {t('daily.moreTopics')}
                 </h2>
                 <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">
-                  {filteredCollections.length} {t('collections.words') ? 'chủ đề' : 'topics'}
+                  {filteredCollections.length} {language === 'vi' ? 'chủ đề' : 'topics'}
                 </span>
               </div>
               <p className="text-xs text-slate-400 dark:text-slate-500 hidden sm:block">
@@ -393,174 +435,265 @@ export default function DailyLearningPage() {
               </p>
             </div>
           ) : (
-            <div className="space-y-3.5">
-              {filteredCollections.map((col, idx) => {
-                const Icon = iconMap[col.icon_name] || BookOpen;
-                const progress = collectionProgress[col.id] || collectionProgress[col.slug];
-                const totalPhrases = col.total_phrases || col.phrases?.length || col.items?.length || 0;
-                const isCompleted = Boolean(
-                  progress &&
-                  (progress.progress_percent >= 100 || (totalPhrases > 0 && progress.mastered_count >= totalPhrases))
-                );
-                const hasStarted = Boolean(progress && progress.learned_count > 0);
+            <>
+              {totalPages > 1 && (
+                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-2">
+                  <span>
+                    {t('collectionDetail.showing')}{' '}
+                    <strong className="text-slate-700 dark:text-slate-300">
+                      {startIndex + 1}–{endIndex}
+                    </strong>{' '}
+                    {t('collectionDetail.of')}{' '}
+                    <strong className="text-slate-700 dark:text-slate-300">{totalFiltered}</strong>{' '}
+                    {language === 'vi' ? 'chủ đề' : 'topics'}
+                  </span>
+                  <span>
+                    {t('collectionDetail.page')}{' '}
+                    <strong className="text-blue-600 dark:text-blue-400">{safeCurrentPage}</strong> /{' '}
+                    {totalPages}
+                  </span>
+                </div>
+              )}
 
-                const isTodayTopic =
-                  todayLesson &&
-                  (todayLesson.collection_id === col.id ||
-                    todayLesson.collection_id === col.slug ||
-                    todayLesson.deck_id?.replace(/^deck-/, '') === col.slug ||
-                    todayLesson.deck_id === col.id);
+              <div className="space-y-3.5">
+                {paginatedCollections.map((col, idx) => {
+                  const globalIdx = startIndex + idx;
+                  const Icon = iconMap[col.icon_name] || BookOpen;
+                  const progress = collectionProgress[col.id] || collectionProgress[col.slug];
+                  const totalPhrases = col.total_phrases || col.phrases?.length || col.items?.length || 0;
+                  const isCompleted = Boolean(
+                    progress &&
+                    (progress.progress_percent >= 100 || (totalPhrases > 0 && progress.mastered_count >= totalPhrases))
+                  );
+                  const hasStarted = Boolean(progress && progress.learned_count > 0);
 
-                const isLocked = !user && idx >= MAX_GUEST_COLLECTIONS;
-                const isFreeTrial = !user && idx < MAX_GUEST_COLLECTIONS;
+                  const isTodayTopic =
+                    todayLesson &&
+                    (todayLesson.collection_id === col.id ||
+                      todayLesson.collection_id === col.slug ||
+                      todayLesson.deck_id?.replace(/^deck-/, '') === col.slug ||
+                      todayLesson.deck_id === col.id);
 
-                return (
-                  <div
-                    key={col.id}
-                    className={cn(
-                      'group bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border shadow-card transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4',
-                      isTodayTopic
-                        ? 'border-blue-300 dark:border-blue-800 ring-2 ring-blue-500/10'
-                        : isLocked
-                          ? 'border-slate-100 dark:border-slate-800 opacity-90'
-                          : 'border-slate-100 dark:border-slate-800 hover:border-blue-200 dark:hover:border-blue-900/50 hover:shadow-lg'
-                    )}
-                  >
-                    <div className="flex items-start gap-3.5 sm:gap-4 min-w-0">
-                      {/* Image Thumbnail with Overlay */}
-                      <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden shrink-0 bg-slate-100 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700">
-                        {col.image_url ? (
-                          <img
-                            src={col.image_url}
-                            alt={col.title}
-                            className={cn(
-                              'w-full h-full object-cover group-hover:scale-105 transition-transform duration-300',
-                              isLocked && 'filter grayscale contrast-125'
-                            )}
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-blue-600 dark:text-blue-400">
-                            <Icon className="w-7 h-7" />
-                          </div>
-                        )}
-                        {isLocked && (
-                          <div className="absolute inset-0 bg-slate-950/40 backdrop-blur-2xs flex items-center justify-center">
-                            <Lock className="w-5 h-5 text-white drop-shadow" />
-                          </div>
-                        )}
-                        {isCompleted && !isLocked && (
-                          <div className="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-xs">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                          </div>
-                        )}
-                      </div>
+                  const isLocked = !user && globalIdx >= MAX_GUEST_COLLECTIONS;
+                  const isFreeTrial = !user && globalIdx < MAX_GUEST_COLLECTIONS;
 
-                      <div className="min-w-0 space-y-1">
-                        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                          {isTodayTopic && (
-                            <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-[10px] font-extrabold flex items-center gap-1 shadow-2xs">
-                              {/* <Sparkles className="w-3 h-3 text-amber-300 fill-amber-300" /> */}
-                              <span>{t('daily.todayTag')}</span>
-                            </span>
+                  return (
+                    <div
+                      key={col.id}
+                      className={cn(
+                        'group bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border shadow-card transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4',
+                        isTodayTopic
+                          ? 'border-blue-300 dark:border-blue-800 ring-2 ring-blue-500/10'
+                          : isLocked
+                            ? 'border-slate-100 dark:border-slate-800 opacity-90'
+                            : 'border-slate-100 dark:border-slate-800 hover:border-blue-200 dark:hover:border-blue-900/50 hover:shadow-lg'
+                      )}
+                    >
+                      <div className="flex items-start gap-3.5 sm:gap-4 min-w-0">
+                        {/* Image Thumbnail with Overlay */}
+                        <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden shrink-0 bg-slate-100 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700">
+                          {col.image_url ? (
+                            <img
+                              src={col.image_url}
+                              alt={col.title}
+                              className={cn(
+                                'w-full h-full object-cover group-hover:scale-105 transition-transform duration-300',
+                                isLocked && 'filter grayscale contrast-125'
+                              )}
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-blue-600 dark:text-blue-400">
+                              <Icon className="w-7 h-7" />
+                            </div>
                           )}
-
-                          {col.category && (
-                            <span className="px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-[11px] font-bold flex items-center gap-1">
-                              <Icon className="w-3 h-3" />
-                              <span>{col.category}</span>
-                            </span>
-                          )}
-
-                          <span className="flex items-center gap-1 text-[11px] text-slate-400 dark:text-slate-500 font-medium">
-                            <BookOpen className="w-3 h-3" />
-                            <span>{totalPhrases} {t('collections.words')}</span>
-                          </span>
-
-                          {isCompleted && (
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold flex items-center gap-1">
-                              <CheckCircle2 className="w-3 h-3" />
-                              <span>{t('daily.completed')}</span>
-                            </span>
-                          )}
-
-                          {hasStarted && !isCompleted && (
-                            <span className="px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 text-[11px] font-bold">
-                              {progress?.learned_count}/{totalPhrases}
-                            </span>
-                          )}
-
-                          {isFreeTrial && (
-                            <span className="px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 text-[11px] font-bold flex items-center gap-1 border border-blue-200/50 dark:border-blue-900/40">
-                              {/* <Sparkles className="w-3 h-3" /> */}
-                              <span>{t('daily.freeTrialTag')}</span>
-                            </span>
-                          )}
-
                           {isLocked && (
-                            <span className="px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 text-[11px] font-bold flex items-center gap-1 border border-amber-200/50 dark:border-amber-800/40">
-                              <Lock className="w-3 h-3" />
-                              <span>{t('daily.lockedTag')}</span>
-                            </span>
+                            <div className="absolute inset-0 bg-slate-950/40 backdrop-blur-2xs flex items-center justify-center">
+                              <Lock className="w-5 h-5 text-white drop-shadow" />
+                            </div>
+                          )}
+                          {isCompleted && !isLocked && (
+                            <div className="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-xs">
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                            </div>
                           )}
                         </div>
 
-                        <h3 className="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                          {col.title}
-                        </h3>
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                            {isTodayTopic && (
+                              <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-[10px] font-extrabold flex items-center gap-1 shadow-2xs">
+                                {/* <Sparkles className="w-3 h-3 text-amber-300 fill-amber-300" /> */}
+                                <span>{t('daily.todayTag')}</span>
+                              </span>
+                            )}
 
-                        <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2">
-                          {col.description}
-                        </p>
+                            {col.category && (
+                              <span className="px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-[11px] font-bold flex items-center gap-1">
+                                <Icon className="w-3 h-3" />
+                                <span>{col.category}</span>
+                              </span>
+                            )}
 
-                        {/* Progress Bar */}
-                        {hasStarted && (
-                          <div className="pt-1 max-w-xs">
-                            <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                              <div
-                                className="h-full bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full transition-all duration-500"
-                                style={{ width: `${progress?.progress_percent || 0}%` }}
-                              />
-                            </div>
+                            <span className="flex items-center gap-1 text-[11px] text-slate-400 dark:text-slate-500 font-medium">
+                              <BookOpen className="w-3 h-3" />
+                              <span>{totalPhrases} {t('collections.words')}</span>
+                            </span>
+
+                            {isCompleted && (
+                              <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold flex items-center gap-1">
+                                <CheckCircle2 className="w-3 h-3" />
+                                <span>{t('daily.completed')}</span>
+                              </span>
+                            )}
+
+                            {hasStarted && !isCompleted && (
+                              <span className="px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 text-[11px] font-bold">
+                                {progress?.learned_count}/{totalPhrases}
+                              </span>
+                            )}
+
+                            {isFreeTrial && (
+                              <span className="px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 text-[11px] font-bold flex items-center gap-1 border border-blue-200/50 dark:border-blue-900/40">
+                                {/* <Sparkles className="w-3 h-3" /> */}
+                                <span>{t('daily.freeTrialTag')}</span>
+                              </span>
+                            )}
+
+                            {isLocked && (
+                              <span className="px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 text-[11px] font-bold flex items-center gap-1 border border-amber-200/50 dark:border-amber-800/40">
+                                <Lock className="w-3 h-3" />
+                                <span>{t('daily.lockedTag')}</span>
+                              </span>
+                            )}
                           </div>
-                        )}
-                      </div>
-                    </div>
 
-                    {isLocked ? (
-                      <button
-                        type="button"
-                        onClick={() => setIsAuthModalOpen(true)}
-                        className="w-full sm:w-auto px-5 py-3 active:scale-95 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-2xl flex items-center justify-center gap-2 transition-all shrink-0 cursor-pointer border border-slate-200/80 dark:border-slate-700"
-                      >
-                        <Lock className="w-3.5 h-3.5 text-amber-500" />
-                        <span>{t('daily.unlockLesson')}</span>
-                      </button>
-                    ) : (
-                      <Link
-                        to={`/collections/${col.slug || col.id}`}
-                        className={cn(
-                          'w-full sm:w-auto px-5 py-3 active:scale-95 text-white font-bold text-xs rounded-2xl flex items-center justify-center gap-2 transition-all shadow-md shrink-0 cursor-pointer',
-                          isCompleted
-                            ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-500/20'
-                            : hasStarted
-                              ? 'bg-blue-600 hover:bg-blue-700 shadow-blue-500/30'
-                              : 'bg-slate-800 hover:bg-slate-900 dark:bg-blue-600 dark:hover:bg-blue-700'
-                        )}
-                      >
-                        <span>
-                          {isCompleted
-                            ? t('dailyLesson.reviewAgain')
-                            : hasStarted
-                              ? t('collectionDetail.continueLearning')
-                              : t('daily.studyThisTopic')}
-                        </span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </Link>
+                          <h3 className="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                            {col.title}
+                          </h3>
+
+                          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2">
+                            {col.description}
+                          </p>
+
+                          {/* Progress Bar */}
+                          {hasStarted && (
+                            <div className="pt-1 max-w-xs">
+                              <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                                <div
+                                  className="h-full bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full transition-all duration-500"
+                                  style={{ width: `${progress?.progress_percent || 0}%` }}
+                                />
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      {isLocked ? (
+                        <button
+                          type="button"
+                          onClick={() => setIsAuthModalOpen(true)}
+                          className="w-full sm:w-auto px-5 py-3 active:scale-95 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-2xl flex items-center justify-center gap-2 transition-all shrink-0 cursor-pointer border border-slate-200/80 dark:border-slate-700"
+                        >
+                          <Lock className="w-3.5 h-3.5 text-amber-500" />
+                          <span>{t('daily.unlockLesson')}</span>
+                        </button>
+                      ) : (
+                        <Link
+                          to={`/collections/${col.slug || col.id}`}
+                          className={cn(
+                            'w-full sm:w-auto px-5 py-3 active:scale-95 text-white font-bold text-xs rounded-2xl flex items-center justify-center gap-2 transition-all shadow-md shrink-0 cursor-pointer',
+                            isCompleted
+                              ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-500/20'
+                              : hasStarted
+                                ? 'bg-blue-600 hover:bg-blue-700 shadow-blue-500/30'
+                                : 'bg-slate-800 hover:bg-slate-900 dark:bg-blue-600 dark:hover:bg-blue-700'
+                          )}
+                        >
+                          <span>
+                            {isCompleted
+                              ? t('dailyLesson.reviewAgain')
+                              : hasStarted
+                                ? t('collectionDetail.continueLearning')
+                                : t('daily.studyThisTopic')}
+                          </span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </Link>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Pagination Controls Bottom */}
+              {totalPages > 1 && (
+                <div className="bg-white dark:bg-slate-900 rounded-3xl p-3 sm:p-4 border border-slate-100 dark:border-slate-800 shadow-card flex flex-wrap items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    disabled={safeCurrentPage <= 1}
+                    onClick={() => handlePageChange(safeCurrentPage - 1)}
+                    className={cn(
+                      'inline-flex items-center gap-1 px-3.5 py-2 rounded-2xl text-xs font-bold transition-all',
+                      safeCurrentPage <= 1
+                        ? 'opacity-40 cursor-not-allowed text-slate-400 dark:text-slate-600'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-950 hover:text-blue-600 dark:hover:text-blue-400 cursor-pointer'
                     )}
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                    <span className="hidden sm:inline">{t('collectionDetail.prevPage')}</span>
+                  </button>
+
+                  <div className="flex items-center gap-1 sm:gap-1.5">
+                    {paginationRange.map((pageNumber, pIdx) => {
+                      if (pageNumber === '...') {
+                        return (
+                          <span
+                            key={`ellipsis-${pIdx}`}
+                            className="px-2 py-1 text-xs text-slate-400 select-none font-bold"
+                          >
+                            ...
+                          </span>
+                        );
+                      }
+
+                      const pageNum = Number(pageNumber);
+                      const isActive = pageNum === safeCurrentPage;
+
+                      return (
+                        <button
+                          key={pageNum}
+                          type="button"
+                          onClick={() => handlePageChange(pageNum)}
+                          className={cn(
+                            'w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-xs font-bold transition-all flex items-center justify-center cursor-pointer',
+                            isActive
+                              ? 'bg-blue-600 text-white shadow-xs shadow-blue-500/25 scale-105'
+                              : 'bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                          )}
+                        >
+                          {pageNum}
+                        </button>
+                      );
+                    })}
                   </div>
-                );
-              })}
-            </div>
+
+                  <button
+                    type="button"
+                    disabled={safeCurrentPage >= totalPages}
+                    onClick={() => handlePageChange(safeCurrentPage + 1)}
+                    className={cn(
+                      'inline-flex items-center gap-1 px-3.5 py-2 rounded-2xl text-xs font-bold transition-all',
+                      safeCurrentPage >= totalPages
+                        ? 'opacity-40 cursor-not-allowed text-slate-400 dark:text-slate-600'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-blue-950 hover:text-blue-600 dark:hover:text-blue-400 cursor-pointer'
+                    )}
+                  >
+                    <span className="hidden sm:inline">{t('collectionDetail.nextPage')}</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>
