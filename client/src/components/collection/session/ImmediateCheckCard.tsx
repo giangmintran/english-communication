@@ -272,10 +272,15 @@ export function ImmediateCheckCard({
             ) : questionType === 'vi_to_en' ? (
               /* Dạng câu hỏi Ngược: Hiện nghĩa tiếng Việt nổi bật */
               <div className="space-y-2">
-                <div className="p-4 rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/40 inline-block max-w-lg">
+                <div className="p-4 rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/40 inline-block max-w-lg space-y-1">
                   <p className="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white">
                     {item.vietnamese_meaning}
                   </p>
+                  {item.english_meaning && item.english_meaning !== item.vietnamese_meaning && (
+                    <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                      {item.english_meaning}
+                    </p>
+                  )}
                 </div>
                 {isAnswered && (
                   <p className="text-xs font-mono text-slate-400 animate-fadeIn">
@@ -307,10 +312,15 @@ export function ImmediateCheckCard({
           </div>
         ) : (
           /* Typing Mode */
-          <div className="p-4 rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/40">
+          <div className="p-4 rounded-2xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/40 space-y-1">
             <p className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
               {item.vietnamese_meaning}
             </p>
+            {item.english_meaning && item.english_meaning !== item.vietnamese_meaning && (
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                {item.english_meaning}
+              </p>
+            )}
           </div>
         )}
       </div>
@@ -429,7 +439,10 @@ export function ImmediateCheckCard({
               </p>
               {!isCorrect && (
                 <p className="text-xs mt-0.5 opacity-90">
-                  {t('collectionStudy.standardAnswer')} <strong className="underline">{item.english_text}</strong> ({item.vietnamese_meaning})
+                  {t('collectionStudy.standardAnswer')} <strong className="underline">{item.english_text}</strong> ({item.vietnamese_meaning}
+                  {item.english_meaning && item.english_meaning !== item.vietnamese_meaning
+                    ? ` — ${item.english_meaning}`
+                    : ''})
                 </p>
               )}
             </div>

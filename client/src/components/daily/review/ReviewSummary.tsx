@@ -100,6 +100,11 @@ export function ReviewSummary({
                           <p className="text-xs sm:text-sm font-semibold text-blue-600 dark:text-blue-400 mt-0.5">
                             {w.vietnamese_meaning}
                           </p>
+                          {w.english_meaning && w.english_meaning !== w.vietnamese_meaning && (
+                            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+                              {w.english_meaning}
+                            </p>
+                          )}
                           {w.example_sentence && (
                             <p className="text-xs text-slate-500 dark:text-slate-400 italic mt-0.5">
                               "{w.example_sentence}"

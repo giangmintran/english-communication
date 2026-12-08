@@ -108,6 +108,11 @@ export function LessonComplete({
                   <p className="text-blue-600 dark:text-blue-400 font-medium mt-0.5">
                     {vocab.vietnamese_meaning}
                   </p>
+                  {vocab.english_meaning && vocab.english_meaning !== vocab.vietnamese_meaning && (
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      {vocab.english_meaning}
+                    </p>
+                  )}
                   {vocab.example_sentence && (
                     <p className="text-slate-500 dark:text-slate-400 italic mt-0.5">
                       "{vocab.example_sentence}"

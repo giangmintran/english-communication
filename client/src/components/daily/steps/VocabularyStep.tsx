@@ -330,10 +330,15 @@ export function VocabularyStep({ vocabulary }: VocabularyStepProps) {
 
                 {/* Center Content: Vietnamese Meaning, Collocations & Context */}
                 <div className="py-2 sm:py-4 my-auto space-y-4">
-                  <div className="text-center">
+                  <div className="text-center space-y-1">
                     <h3 className="text-2xl sm:text-3xl font-extrabold text-blue-600 dark:text-blue-400 tracking-tight">
                       {currentItem.vietnamese_meaning}
                     </h3>
+                    {currentItem.english_meaning && currentItem.english_meaning !== currentItem.vietnamese_meaning && (
+                      <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                        {currentItem.english_meaning}
+                      </p>
+                    )}
                   </div>
 
                   {/* Collocations */}
@@ -500,9 +505,16 @@ export function VocabularyStep({ vocabulary }: VocabularyStepProps) {
                       </div>
 
                       {!isExpanded && (
-                        <p className="text-xs text-blue-600 dark:text-blue-400 font-medium truncate mt-0.5">
-                          {item.vietnamese_meaning}
-                        </p>
+                        <div className="mt-0.5 space-y-0.5">
+                          <p className="text-xs text-blue-600 dark:text-blue-400 font-medium truncate">
+                            {item.vietnamese_meaning}
+                          </p>
+                          {item.english_meaning && item.english_meaning !== item.vietnamese_meaning && (
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                              {item.english_meaning}
+                            </p>
+                          )}
+                        </div>
                       )}
                     </div>
                   </div>
@@ -542,6 +554,11 @@ export function VocabularyStep({ vocabulary }: VocabularyStepProps) {
                       <p className="text-base font-bold text-blue-600 dark:text-blue-400">
                         {item.vietnamese_meaning}
                       </p>
+                      {item.english_meaning && item.english_meaning !== item.vietnamese_meaning && (
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                          {item.english_meaning}
+                        </p>
+                      )}
                     </div>
 
                     {item.collocations && item.collocations.length > 0 && (

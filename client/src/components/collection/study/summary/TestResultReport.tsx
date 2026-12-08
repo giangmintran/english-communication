@@ -256,6 +256,13 @@ export function TestResultReport({
                     <h4 className="text-xs sm:text-base font-extrabold text-slate-900 dark:text-white break-words">
                       {q.prompt}
                     </h4>
+                    {q.type === 'vi_to_en' &&
+                      q.item.english_meaning &&
+                      q.item.english_meaning !== q.item.vietnamese_meaning && (
+                        <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 break-words">
+                          {q.item.english_meaning}
+                        </p>
+                      )}
                   </div>
 
                   <button

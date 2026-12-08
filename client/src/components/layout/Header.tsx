@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Bell, Flame, LogOut, Settings, Sun, Moon, Menu, MessageCircle, MessageSquareHeart, User, Star } from 'lucide-react';
 import { useLearningStore } from '@/lib/store';
-import { getLocalDateStr, isItemDueByDay } from '@/lib/srs';
+import { useNotifications } from '@/hooks/useNotifications';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useTranslation, Language } from '@/context/LanguageContext';
@@ -13,27 +13,18 @@ import { UserAvatar } from '@/components/common/UserAvatar';
 interface HeaderProps {
   onOpenMobileMenu?: () => void;
   onOpenReminder?: () => void;
+  onOpenNotifications?: () => void;
 }
 
-export function Header({ onOpenMobileMenu, onOpenReminder }: HeaderProps) {
-  const { streakDays, profile, todayGoal, todayLearned, reviews, collectionReviews } = useLearningStore();
+export function Header({ onOpenMobileMenu, onOpenReminder, onOpenNotifications }: HeaderProps) {
+  const { streakDays, profile } = useLearningStore();
+  const { unreadCount } = useNotifications();
   const { user, isLoading, signInWithGoogle, signOut } = useAuth();
   const { resolvedTheme, toggleTheme } = useTheme();
   const { t, language, setLanguage } = useTranslation();
   const { openFeedback } = useFeedbackModal();
 
-  // Kiểm tra xem hôm nay có nhiệm vụ học / từ đến hạn ôn tập không để hiện chấm thông báo
-  const hasPendingTasks = React.useMemo(() => {
-    const wordsRemaining = (todayGoal || 20) - (todayLearned || 0);
-    if (wordsRemaining > 0) return true;
-
-    const todayStr = getLocalDateStr();
-    const hasDueDaily = Object.values(reviews).some((r) => isItemDueByDay(r, todayStr));
-    if (hasDueDaily) return true;
-
-    const hasDueCol = Object.values(collectionReviews).some((r) => isItemDueByDay(r, todayStr));
-    return hasDueCol;
-  }, [todayGoal, todayLearned, reviews, collectionReviews]);
+  const hasPendingTasks = unreadCount > 0;
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -170,17 +161,20 @@ export function Header({ onOpenMobileMenu, onOpenReminder }: HeaderProps) {
         {/* Vertical divider */}
         <div className="hidden sm:block h-5 sm:h-6 w-px bg-slate-200 dark:bg-slate-800" />
 
-        {/* Notification Bell / Daily Study Reminder (chỉ hiển thị khi đã đăng nhập) */}
+        {/* Notification Bell / Slide-over Notifications Drawer (chỉ hiển thị khi đã đăng nhập) */}
         {user && (
           <button
+            type="button"
             className="relative p-1.5 sm:p-2 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 rounded-full transition-colors cursor-pointer shrink-0"
             title={t('header.notifications')}
-            onClick={onOpenReminder}
-            aria-label="Open study reminder"
+            onClick={onOpenNotifications || onOpenReminder}
+            aria-label={t('header.notifications')}
           >
             <Bell className="w-4 h-4 sm:w-5 sm:h-5" />
             {hasPendingTasks && (
-              <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full ring-2 ring-white dark:ring-slate-900 animate-pulse" />
+              <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-extrabold rounded-full ring-2 ring-white dark:ring-slate-900 flex items-center justify-center leading-none">
+                {unreadCount > 9 ? '9+' : unreadCount}
+              </span>
             )}
           </button>
         )}

@@ -64,6 +64,7 @@ export type LearningItem = {
   english_text: string;
   phonetic_ipa: string;
   vietnamese_meaning: string;
+  english_meaning?: string;
   example_sentence: string;
   example_meaning: string;
   audio_url?: string;
@@ -113,6 +114,7 @@ export interface CollectionItem {
   english_text: string;
   phonetic_ipa: string;
   vietnamese_meaning: string;
+  english_meaning?: string;
   example_sentence: string;
   example_meaning: string;
   difficulty_level: 'A1' | 'A2' | 'B1' | 'B2';
@@ -235,6 +237,7 @@ export type LessonVocabItem = {
   phonetic_ipa: string;
   part_of_speech: string;
   vietnamese_meaning: string;
+  english_meaning?: string;
   collocations: string[];
   example_sentence: string;
   example_meaning: string;

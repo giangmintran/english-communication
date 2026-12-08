@@ -247,38 +247,36 @@ export function MobileDrawer({ isOpen, onClose }: MobileDrawerProps) {
             </button>
           </div>
 
-          {/* FAQ & About Quick Links */}
-          <div className="grid grid-cols-2 gap-2">
+          {/* FAQ, About & Feedback Quick Links */}
+          <div className="grid grid-cols-1 gap-2">
             <Link
               to="/faq"
               onClick={onClose}
-              className="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-blue-50 dark:hover:bg-blue-950/40 border border-slate-200/70 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-blue-50 dark:hover:bg-blue-950/40 border border-slate-200/70 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
             >
-              <HelpCircle className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
-              <span className="truncate">{t('nav.faq')}</span>
+              <HelpCircle className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+              <span>{t('nav.faq')}</span>
             </Link>
             <Link
               to="/about"
               onClick={onClose}
-              className="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-blue-50 dark:hover:bg-blue-950/40 border border-slate-200/70 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-blue-50 dark:hover:bg-blue-950/40 border border-slate-200/70 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
             >
-              <Info className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
-              <span className="truncate">{t('nav.about')}</span>
+              <Info className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+              <span>{t('nav.about')}</span>
             </Link>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                openFeedback();
+              }}
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-blue-50 dark:hover:bg-blue-950/40 border border-slate-200/70 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer"
+            >
+              <MessageSquareHeart className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+              <span>{t('feedback.sidebarBtn')}</span>
+            </button>
           </div>
-
-          {/* Quick Feedback & Bug Report Button */}
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              openFeedback();
-            }}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-blue-50 dark:hover:bg-blue-950/40 border border-slate-200/70 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer mb-3"
-          >
-            <MessageSquareHeart className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-            <span>{t('feedback.sidebarBtn')}</span>
-          </button>
 
           {/* Upgrade to Pro Banner */}
           <div className="bg-gradient-to-b from-blue-50/90 to-blue-100/60 dark:from-slate-800/80 dark:to-slate-800/40 rounded-2xl p-4 border border-blue-100/80 dark:border-slate-700/60 text-center">
